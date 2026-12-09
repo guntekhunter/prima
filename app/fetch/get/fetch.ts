@@ -102,3 +102,43 @@ export const getUnits = async () => {
     return [];
   }
 };
+
+export const getProfiles = async () => {
+  try {
+    const res = await axios.get("/api/get/profiles");
+    return res.data ?? [];
+  } catch (error) {
+    console.log("Failed to fetch profiles", error);
+    return [];
+  }
+};
+
+export const getMaterials = async () => {
+  try {
+    const res = await axios.get("/api/get/materials");
+    return res.data ?? [];
+  } catch (error) {
+    console.log("Failed to fetch materials", error);
+    return [];
+  }
+};
+
+export const getFileTypes = async () => {
+  try {
+    const res = await axios.get("/api/get/file_types");
+    return res.data ?? [];
+  } catch (error) {
+    console.log("Failed to fetch file types", error);
+    return [];
+  }
+};
+
+export const getProjectStatuses = async () => {
+  try {
+    const res = await axios.get("/api/get/project_status");
+    return res.data ?? [];
+  } catch (error) {
+    console.log("Failed to fetch project statuses", error);
+    return [];
+  }
+};

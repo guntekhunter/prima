@@ -10,3 +10,12 @@ export const createExpense = async (payload: CreateExpensePayload) => {
   return res.data;
 };
 
+
+export const createProject = async (formData: FormData) => {
+  const res = await axios.post("/api/add/projects", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+  return res.data;
+};
