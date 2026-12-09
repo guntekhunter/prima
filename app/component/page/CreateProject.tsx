@@ -115,10 +115,10 @@ export default function CreateProject() {
         }));
 
         const surveyorList = profilesList.filter((p) =>
-          p.role.includes("surveyor")
+          p.role.includes("surveyor"),
         );
         const designerList = profilesList.filter((p) =>
-          p.role.includes("designer")
+          p.role.includes("designer"),
         );
         setSurveyors(surveyorList.length > 0 ? surveyorList : profilesList);
         setDesigners(designerList.length > 0 ? designerList : profilesList);
@@ -177,11 +177,6 @@ export default function CreateProject() {
       return;
     }
 
-    if (materials.length === 0) {
-      alert("Pilih minimal satu material.");
-      return;
-    }
-
     if (
       rooms.some((room) =>
         room.walls.some((wall) => !wall.name.trim() || wall.files.length === 0),
@@ -211,8 +206,8 @@ export default function CreateProject() {
             name: room.name,
             notes: room.notes,
             walls: room.walls.map((wall) => ({ id: wall.id, name: wall.name })),
-          }))
-        )
+          })),
+        ),
       );
 
       for (const room of rooms) {
@@ -236,7 +231,7 @@ export default function CreateProject() {
       console.error("Failed to create project:", error);
       alert(
         error?.response?.data?.error ||
-          "Gagal membuat project. Silakan coba lagi."
+          "Gagal membuat project. Silakan coba lagi.",
       );
     } finally {
       setSaving(false);
@@ -262,9 +257,6 @@ export default function CreateProject() {
               <h1 className="text-2xl font-extrabold tracking-tight text-zinc-950 sm:text-3xl">
                 Create Project
               </h1>
-              <span className="rounded-full bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700">
-                New
-              </span>
             </div>
 
             <p className="mt-1 max-w-2xl text-sm leading-5 text-zinc-500">

@@ -123,7 +123,9 @@ export async function POST(req: Request) {
 
     // 1. Insert project first (lead_id may be null initially if creating a new lead)
     const initialLeadId =
-      leadIdRaw && leadIdRaw !== "new" ? leadIdRaw : null;
+      leadIdRaw && leadIdRaw !== "new" && !leadIdRaw.startsWith("new-")
+        ? leadIdRaw
+        : null;
 
     const { data: project, error: projectError } = await supabase
       .from("projects")
@@ -195,6 +197,7 @@ export async function POST(req: Request) {
           nominal: newCustomer.nominal ? Number(newCustomer.nominal) : null,
           branch_id: branchId,
           customer_id: customer.id,
+          platform_id: null,
         })
         .select("id")
         .single();
