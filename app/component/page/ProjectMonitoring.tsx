@@ -1,68 +1,30 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search, SlidersHorizontal, FolderKanban } from "lucide-react";
 
 import ProjectCard, { Project } from "../reusable/ProjectCard";
 
 import type { ProjectStatus } from "../reusable/ProjectStatusBadge";
+import { getProjects } from "@/app/fetch/get/fetch";
 
-const mockProjects: Project[] = [
-  {
-    id: "PRJ-001",
-    customerName: "Ilhamuddin",
-    projectName: "Interior Ruang Tamu",
-    address: "Jl. AP Pettarani, Makassar, Sulawesi Selatan",
-    nominal: 12500000,
-    status: "design_in_progress",
-    createdAt: "2026-12-01",
-  },
-  {
-    id: "PRJ-002",
-    customerName: "Agung Haeruddin",
-    projectName: "Kitchen Set Minimalis",
-    address: "Jl. Perintis Kemerdekaan, Makassar, Sulawesi Selatan",
-    nominal: 18500000,
-    status: "revision_requested",
-    createdAt: "2026-12-02",
-  },
-  {
-    id: "PRJ-003",
-    customerName: "Andi Rahmat",
-    projectName: "Kamar Tidur Utama",
-    address: "Jl. Sultan Alauddin, Makassar, Sulawesi Selatan",
-    nominal: 9500000,
-    status: "pending_survey",
-    createdAt: "2026-12-03",
-  },
-  {
-    id: "PRJ-004",
-    customerName: "Nur Aisyah",
-    projectName: "Interior Ruang Keluarga",
-    address: "Jl. Urip Sumoharjo, Makassar, Sulawesi Selatan",
-    nominal: 22000000,
-    status: "approved",
-    createdAt: "2026-12-04",
-  },
-  {
-    id: "PRJ-005",
-    customerName: "Muhammad Fajar",
-    projectName: "Backdrop TV dan Panel Dinding",
-    address: "Jl. Hertasning, Makassar, Sulawesi Selatan",
-    nominal: 7800000,
-    status: "pending_design",
-    createdAt: "2026-12-05",
-  },
-  {
-    id: "PRJ-006",
-    customerName: "Siti Rahma",
-    projectName: "Lemari dan Interior Kamar",
-    address: "Jl. Toddopuli, Makassar, Sulawesi Selatan",
-    nominal: 15000000,
-    status: "design_submitted",
-    createdAt: "2026-12-06",
-  },
+const validStatuses: ProjectStatus[] = [
+  "pending_survey",
+  "survey_in_progress",
+  "pending_design",
+  "design_in_progress",
+  "revision_requested",
+  "design_submitted",
+  "approved",
 ];
+
+function normalizeStatus(statusName?: string | null): ProjectStatus {
+  const normalized = (statusName ?? "").trim().toLowerCase().replace(/\s+/g, "_");
+  if (validStatuses.includes(normalized as ProjectStatus)) {
+    return normalized as ProjectStatus;
+  }
+  return "pending_survey";
+}
 
 const statusOptions: { value: ProjectStatus | "all"; label: string }[] = [
   { value: "all", label: "Semua Status" },
@@ -76,11 +38,45 @@ const statusOptions: { value: ProjectStatus | "all"; label: string }[] = [
 ];
 
 export default function ProjectMonitoring() {
-  const [projects] = useState<Project[]>(mockProjects);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<ProjectStatus | "all">(
     "all",
   );
+
+  useEffect(() => {
+    let active = true;
+
+    const loadProjects = async () => {
+      const data = await getProjects();
+      if (!active) return;
+
+      const mapped: Project[] = (Array.isArray(data) ? data : []).map(
+        (item: any) => ({
+          id: item.id,
+          invoiceNumber: Array.isArray(item.leads?.invoices)
+            ? item.leads.invoices[0]?.invoice_number
+            : item.leads?.invoices?.invoice_number,
+          customerName: item.leads?.name ?? "Customer",
+          projectName: item.brief ?? "Project",
+          address: item.leads?.address ?? "-",
+          nominal: Number(item.leads?.nominal ?? 0),
+          status: normalizeStatus(item.project_status?.name),
+          createdAt: item.created_at
+            ? new Date(item.created_at).toISOString().slice(0, 10)
+            : "",
+        }),
+      );
+
+      setProjects(mapped);
+    };
+
+    loadProjects();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filteredProjects = useMemo(() => {
     const query = search.trim().toLowerCase();

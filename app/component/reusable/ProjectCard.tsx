@@ -3,6 +3,7 @@ import ProjectStatusBadge, { type ProjectStatus } from "./ProjectStatusBadge";
 
 export type Project = {
   id: string;
+  invoiceNumber?: string;
   customerName: string;
   projectName: string;
   address: string;
@@ -37,7 +38,7 @@ export default function ProjectCard({ project, onClick }: ProjectCardProps) {
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1 space-y-1.5">
           <p className="text-xs font-medium text-zinc-400">
-            Project #{project.id}
+            {project.invoiceNumber || `Project #${project.id}`}
           </p>
 
           <h3 className="truncate text-base font-bold text-zinc-900">

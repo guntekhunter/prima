@@ -142,3 +142,23 @@ export const getProjectStatuses = async () => {
     return [];
   }
 };
+
+export const getProjects = async () => {
+  try {
+    const res = await axios.get("/api/get/projects");
+    return res.data ?? [];
+  } catch (error) {
+    console.log("Failed to fetch projects", error);
+    return [];
+  }
+};
+
+export const getProjectById = async (id: string) => {
+  try {
+    const res = await axios.get(`/api/get/projects/${id}`);
+    return res.data;
+  } catch (error) {
+    console.log("Failed to fetch project detail", error);
+    return null;
+  }
+};

@@ -215,6 +215,73 @@ export async function POST(req: Request) {
         .from("projects")
         .update({ lead_id: finalLeadId })
         .eq("id", projectId);
+    } else if (initialLeadId) {
+      // Existing lead/customer selected: create a new lead row for this project
+      const { data: sourceLead } = await supabase
+        .from("leads")
+        .select("name, phone_number, address, nominal, branch_id, customer_id, user_id, status_id")
+        .eq("id", initialLeadId)
+        .maybeSingle();
+
+      if (sourceLead) {
+        const { data: clonedLead, error: clonedLeadError } = await supabase
+          .from("leads")
+          .insert({
+            name: sourceLead.name,
+            phone_number: sourceLead.phone_number,
+            address: sourceLead.address,
+            nominal: sourceLead.nominal,
+            branch_id: branchId || sourceLead.branch_id,
+            customer_id: sourceLead.customer_id,
+            user_id: sourceLead.user_id,
+            status_id: sourceLead.status_id,
+            platform_id: null,
+          })
+          .select("id")
+          .single();
+
+        if (clonedLeadError || !clonedLead) {
+          return NextResponse.json(
+            { error: `Gagal membuat lead baru: ${clonedLeadError?.message}` },
+            { status: 500 }
+          );
+        }
+
+        finalLeadId = clonedLead.id;
+
+        await supabase
+          .from("projects")
+          .update({ lead_id: finalLeadId })
+          .eq("id", projectId);
+      }
+    }
+
+    // 2b. Always create a new invoice for the project's lead
+    if (finalLeadId) {
+      const { data: leadRow } = await supabase
+        .from("leads")
+        .select("customer_id, nominal")
+        .eq("id", finalLeadId)
+        .maybeSingle();
+
+      const { count } = await supabase
+        .from("leads")
+        .select("*", { count: "exact", head: true });
+
+      const invoiceNumber = `INV-${String(count ?? 0).padStart(6, "0")}`;
+
+      const { error: invoiceInsertError } = await supabase
+        .from("invoices")
+        .insert({
+          lead_id: finalLeadId,
+          costumer_id: leadRow?.customer_id ?? null,
+          invoice_number: invoiceNumber,
+          total_prize: leadRow?.nominal ?? 0,
+        });
+
+      if (invoiceInsertError) {
+        console.error("Error inserting invoice:", invoiceInsertError);
+      }
     }
 
     // Resolve file_types for tagging uploads
@@ -260,7 +327,7 @@ export async function POST(req: Request) {
 
           const fileUrl = await uploadFileToCloudinary(
             file,
-            `prima/foto-dinding/${projectId}/${insertedRoom.id}`
+            "prima/foto-dinding"
           );
 
           if (fileUrl) {
@@ -283,7 +350,7 @@ export async function POST(req: Request) {
 
       const fileUrl = await uploadFileToCloudinary(
         file,
-        `prima/reverensi/${projectId}`
+        "prima/reverensi"
       );
 
       if (fileUrl) {
