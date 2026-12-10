@@ -34,7 +34,12 @@ export default function ProjectCard({ project, onClick }: ProjectCardProps) {
   };
 
   return (
-    <article className="group rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition-all hover:border-zinc-300 hover:shadow-md">
+    <article
+      onClick={() => onClick?.(project)}
+      className={`group rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition-all hover:border-zinc-300 hover:shadow-md ${
+        onClick ? "cursor-pointer" : ""
+      }`}
+    >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1 space-y-1.5">
           <p className="text-xs font-medium text-zinc-400">
@@ -68,7 +73,10 @@ export default function ProjectCard({ project, onClick }: ProjectCardProps) {
 
         <button
           type="button"
-          onClick={openMap}
+          onClick={(e) => {
+            e.stopPropagation();
+            openMap();
+          }}
           className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50"
           aria-label={`Lihat lokasi ${project.customerName} di Google Maps`}
         >
@@ -90,17 +98,6 @@ export default function ProjectCard({ project, onClick }: ProjectCardProps) {
             })}
           </span>
         </div>
-
-        {onClick && (
-          <button
-            type="button"
-            onClick={() => onClick(project)}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-zinc-800 transition hover:text-violet-600"
-          >
-            Detail Project
-            <ArrowUpRight size={15} />
-          </button>
-        )}
       </div>
     </article>
   );

@@ -14,6 +14,7 @@ import {
   X,
   Wallet,
   LayoutDashboard,
+  FolderKanban,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -39,6 +40,11 @@ export default function Sidebar({ children }: { children: React.ReactNode }) {
     { name: "Laporan Keuangan", href: "/report", icon: BarChart3 },
     { name: "Tambah Pengguna", href: "/register", icon: User },
     { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+    {
+      name: "Project Management",
+      href: "/project-monitoring",
+      icon: FolderKanban,
+    },
   ]);
 
   useEffect(() => {
@@ -69,6 +75,11 @@ export default function Sidebar({ children }: { children: React.ReactNode }) {
             { name: "Laporan Keuangan", href: "/report", icon: BarChart3 },
             { name: "Tambah Pengguna", href: "/register", icon: User },
             { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+            {
+              name: "Project Management",
+              href: "/project-monitoring",
+              icon: FolderKanban,
+            },
           ]);
         } else {
           // Only Report for surveyor, branch PIC, etc.

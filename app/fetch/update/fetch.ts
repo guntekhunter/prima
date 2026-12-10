@@ -1,7 +1,7 @@
 import axios from "axios";
 
 export const updateLead = async (
-    id: number,
+    id: string | number,
     payload: Record<string, any>
 ) => {
     const res = await axios.patch(

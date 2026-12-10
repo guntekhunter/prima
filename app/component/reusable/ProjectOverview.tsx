@@ -9,9 +9,11 @@ import {
 } from "lucide-react";
 
 import type { ProjectCustomer } from "@/app/types/types";
+import EditableText from "./EditableText";
 
 type Props = {
   customer: ProjectCustomer;
+  onUpdateNominal?: (nominal: number) => Promise<void>;
 };
 
 const formatMoney = (amount: number) =>
@@ -21,7 +23,7 @@ const formatMoney = (amount: number) =>
     maximumFractionDigits: 0,
   }).format(amount);
 
-export default function ProjectOverview({ customer }: Props) {
+export default function ProjectOverview({ customer, onUpdateNominal }: Props) {
   return (
     <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
@@ -81,9 +83,20 @@ export default function ProjectOverview({ customer }: Props) {
               <Wallet size={16} />
               Nilai Project
             </div>
-            <p className="mt-2 text-sm font-semibold text-slate-800">
-              {formatMoney(customer.nominal)}
-            </p>
+            <div className="mt-2 text-sm font-semibold text-slate-800">
+              {onUpdateNominal ? (
+                <EditableText
+                  value={customer.nominal}
+                  type="number"
+                  formatDisplay={(val) => formatMoney(Number(val) || 0)}
+                  onSave={async (val) => {
+                    await onUpdateNominal(Number(val) || 0);
+                  }}
+                />
+              ) : (
+                formatMoney(customer.nominal)
+              )}
+            </div>
           </div>
         </div>
 

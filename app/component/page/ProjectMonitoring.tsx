@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Search, SlidersHorizontal, FolderKanban } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Search, SlidersHorizontal, FolderKanban, Plus } from "lucide-react";
 
 import ProjectCard, { Project } from "../reusable/ProjectCard";
 
@@ -38,6 +39,7 @@ const statusOptions: { value: ProjectStatus | "all"; label: string }[] = [
 ];
 
 export default function ProjectMonitoring() {
+  const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<ProjectStatus | "all">(
@@ -129,9 +131,20 @@ export default function ProjectMonitoring() {
           </p>
         </div>
 
-        <div className="inline-flex w-fit items-center gap-2 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-600">
-          <FolderKanban size={17} />
-          {projects.length} Project
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex w-fit items-center gap-2 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-600">
+            <FolderKanban size={17} />
+            {projects.length} Project
+          </div>
+
+          <button
+            type="button"
+            onClick={() => router.push("/project-monitoring/create")}
+            className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-violet-700"
+          >
+            <Plus size={17} />
+            Buat Project
+          </button>
         </div>
       </div>
 
@@ -187,7 +200,11 @@ export default function ProjectMonitoring() {
         {filteredProjects.length > 0 ? (
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-1">
             {filteredProjects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+              <ProjectCard
+                key={project.id}
+                project={project}
+                onClick={(p) => router.push(`/project-monitoring/${p.id}`)}
+              />
             ))}
           </div>
         ) : (

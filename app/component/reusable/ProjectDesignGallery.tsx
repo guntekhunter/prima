@@ -1,9 +1,16 @@
+"use client";
+
+import { useState } from "react";
 import { CheckCircle2, Clock3, FileImage, History } from "lucide-react";
 
 import type { ProjectDesign } from "@/app/types/types";
+import FileUploadField from "./FileUploadField";
+import { uploadProjectDesign } from "@/app/fetch/add/fetch";
 
 type Props = {
   designs: ProjectDesign[];
+  projectId?: string;
+  onUploaded?: () => Promise<void> | void;
 };
 
 function getDesignStatusClass(status: string) {
@@ -22,7 +29,36 @@ function getDesignStatusClass(status: string) {
   return "border-slate-200 bg-slate-50 text-slate-500";
 }
 
-export default function ProjectDesignGallery({ designs }: Props) {
+export default function ProjectDesignGallery({
+  designs,
+  projectId,
+  onUploaded,
+}: Props) {
+  const [designFiles, setDesignFiles] = useState<File[]>([]);
+  const [revisionNotes, setRevisionNotes] = useState("");
+  const [uploadingDesign, setUploadingDesign] = useState(false);
+
+  const handleUpload = async () => {
+    if (!projectId || designFiles.length === 0) return;
+    setUploadingDesign(true);
+    try {
+      const formData = new FormData();
+      formData.append("projectId", projectId);
+      formData.append("revisionNotes", revisionNotes);
+      for (const file of designFiles) {
+        formData.append("files", file);
+      }
+      await uploadProjectDesign(formData);
+      setDesignFiles([]);
+      setRevisionNotes("");
+      await onUploaded?.();
+    } catch (err: any) {
+      alert(err?.response?.data?.error || "Gagal mengunggah desain.");
+    } finally {
+      setUploadingDesign(false);
+    }
+  };
+
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
       <div className="flex items-center gap-3">
@@ -37,6 +73,36 @@ export default function ProjectDesignGallery({ designs }: Props) {
           </p>
         </div>
       </div>
+
+      {projectId && (
+        <div className="mt-5 space-y-3 rounded-xl border border-slate-100 bg-slate-50/60 p-4">
+          <FileUploadField
+            files={designFiles}
+            onChange={setDesignFiles}
+            accept="image/*"
+            multiple
+            title="Upload Desain Baru"
+            description="Silahkan Upload hasil desain disini"
+          />
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <input
+              type="text"
+              value={revisionNotes}
+              onChange={(e) => setRevisionNotes(e.target.value)}
+              placeholder="Catatan revisi / versi desain (opsional)"
+              className="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-violet-500"
+            />
+            <button
+              type="button"
+              disabled={uploadingDesign || designFiles.length === 0}
+              onClick={handleUpload}
+              className="inline-flex items-center justify-center rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {uploadingDesign ? "Mengunggah..." : "Upload Desain"}
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="mt-5 space-y-4">
         {designs.map((design) => (
@@ -83,7 +149,7 @@ export default function ProjectDesignGallery({ designs }: Props) {
                   <p className="mt-1 text-xs text-slate-400">{design.date}</p>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
+                {/* <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
@@ -99,7 +165,7 @@ export default function ProjectDesignGallery({ designs }: Props) {
                     <History size={14} />
                     Riwayat Versi
                   </button>
-                </div>
+                </div> */}
               </div>
             </div>
           </article>
