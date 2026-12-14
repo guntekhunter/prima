@@ -46,9 +46,9 @@ export default function ProjectRoomGallery({ rooms }: Props) {
             </div>
 
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
-              {room.walls.map((wall) => (
+              {room.walls.map((wall, index) => (
                 <div
-                  key={wall.name}
+                  key={`${wall.name}-${index}`}
                   className="group overflow-hidden rounded-xl border border-slate-200"
                 >
                   <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">

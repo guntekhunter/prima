@@ -24,6 +24,7 @@ export async function GET(
       { data: files },
       { data: designs },
       { data: history },
+      { data: materials },
     ] = await Promise.all([
       supabase
         .from("projects")
@@ -32,8 +33,10 @@ export async function GET(
           brief,
           created_at,
           lead_id,
+          surveyor_id,
+          designer_id,
           project_status_id,
-          leads(name, phone_number, address, nominal, branches(name)),
+          leads(name, phone_number, address, nominal, branch_id, branches(name)),
           project_status(name)
         `)
         .eq("id", id)
@@ -58,6 +61,10 @@ export async function GET(
         .select("id, status, notes, created_at")
         .eq("project_id", id)
         .order("created_at", { ascending: false }),
+      supabase
+        .from("project_materials")
+        .select("id, material_id, quantity, unit")
+        .eq("project_id", id),
     ]);
 
     if (projectError) {
@@ -77,6 +84,7 @@ export async function GET(
       files: files ?? [],
       designs: designs ?? [],
       history: history ?? [],
+      materials: materials ?? [],
     });
   } catch (err: any) {
     return NextResponse.json(

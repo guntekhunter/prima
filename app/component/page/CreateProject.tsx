@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   getBranch,
   getLeads,
   getMaterials,
   getProfiles,
+  getProjectById,
 } from "@/app/fetch/get/fetch";
 import { createProject } from "@/app/fetch/add/fetch";
+import { updateProject } from "@/app/fetch/update/fetch";
 import {
   ArrowLeft,
   ClipboardList,
@@ -59,6 +61,9 @@ const createInitialRoom = (): RoomDraft => ({
 
 export default function CreateProject() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const editId = searchParams.get("id");
+  const isEditMode = Boolean(editId);
 
   const [leadId, setLeadId] = useState("");
   const [surveyorId, setSurveyorId] = useState("");
@@ -131,6 +136,46 @@ export default function CreateProject() {
           category: m.materials_categories?.name ?? "Material",
         }));
         setMaterialOptions(mappedMaterials);
+
+        if (editId) {
+          const detail = await getProjectById(editId);
+          if (!active) return;
+
+          if (detail?.project) {
+            const p = detail.project;
+            setLeadId(p.lead_id ?? "");
+            setBranchId(p.leads?.branch_id ?? "");
+            setSurveyorId(p.surveyor_id ?? "");
+            setDesignerId(p.designer_id ?? "");
+            setBrief(p.brief ?? "");
+          }
+
+          if (Array.isArray(detail?.rooms) && detail.rooms.length > 0) {
+            setRooms(
+              detail.rooms.map((r: any) => ({
+                id: r.id,
+                name: r.room_name ?? "",
+                notes: r.notes ?? "",
+                walls: [
+                  { id: crypto.randomUUID(), name: "Dinding depan", files: [] },
+                  { id: crypto.randomUUID(), name: "Dinding kiri", files: [] },
+                  { id: crypto.randomUUID(), name: "Dinding kanan", files: [] },
+                  { id: crypto.randomUUID(), name: "Dinding belakang", files: [] },
+                ],
+              }))
+            );
+          }
+
+          if (Array.isArray(detail?.materials)) {
+            setMaterials(
+              detail.materials.map((m: any) => ({
+                materialId: m.material_id,
+                quantity: Number(m.quantity ?? 1),
+                notes: "",
+              }))
+            );
+          }
+        }
       } catch (err) {
         console.error("Failed to load project form data:", err);
       }
@@ -172,20 +217,6 @@ export default function CreateProject() {
       return;
     }
 
-    if (rooms.some((room) => !room.name.trim())) {
-      alert("Isi nama untuk setiap ruangan.");
-      return;
-    }
-
-    if (
-      rooms.some((room) =>
-        room.walls.some((wall) => !wall.name.trim() || wall.files.length === 0),
-      )
-    ) {
-      alert("Setiap dinding harus memiliki nama dan minimal satu foto.");
-      return;
-    }
-
     setSaving(true);
     try {
       const formData = new FormData();
@@ -224,8 +255,13 @@ export default function CreateProject() {
         formData.append("reference_files", file);
       }
 
-      await createProject(formData);
-      alert("Project berhasil dibuat!");
+      if (isEditMode && editId) {
+        await updateProject(editId, formData);
+        alert("Project berhasil diperbarui!");
+      } else {
+        await createProject(formData);
+        alert("Project berhasil dibuat!");
+      }
       router.back();
     } catch (error: any) {
       console.error("Failed to create project:", error);
@@ -320,50 +356,12 @@ export default function CreateProject() {
             </ProjectFormSection> */}
 
             <ProjectFormSection
-              step={2}
-              title="Survey Ruangan"
-              description="Daftarkan ruangan dan dokumentasikan setiap dinding dengan foto."
-              icon={<Camera size={20} />}
-            >
-              <RoomSurveySection rooms={rooms} onChange={setRooms} />
-            </ProjectFormSection>
-
-            <ProjectFormSection
               step={3}
-              title="Material Project"
-              description="Pilih satu atau beberapa material dan tambahkan catatan finishing bila diperlukan."
-              icon={<Layers3 size={20} />}
-            >
-              <MaterialSelector
-                materials={materialOptions}
-                selected={materials}
-                onChange={setMaterials}
-              />
-            </ProjectFormSection>
-
-            <ProjectFormSection
-              step={4}
               title="Project Brief"
               description="Catat kebutuhan customer, konsep desain, preferensi warna, dan arahan khusus."
               icon={<FileText size={20} />}
             >
               <ProjectBrief value={brief} onChange={setBrief} />
-            </ProjectFormSection>
-
-            <ProjectFormSection
-              step={7}
-              title="Design References"
-              description="Upload gambar inspirasi atau referensi desain dari customer."
-              icon={<ImageIcon size={20} />}
-            >
-              <FileUploadField
-                files={references}
-                onChange={setReferences}
-                accept="image/*,.pdf"
-                multiple
-                title="Upload referensi desain"
-                description="Pilih gambar atau PDF dari perangkat Anda."
-              />
             </ProjectFormSection>
 
             {/* Form actions */}

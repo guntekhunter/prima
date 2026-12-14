@@ -28,3 +28,12 @@ export const uploadProjectDesign = async (formData: FormData) => {
   });
   return res.data;
 };
+
+export const uploadProjectSurvey = async (formData: FormData) => {
+  const res = await axios.post("/api/add/project_survey", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+  return res.data;
+};
