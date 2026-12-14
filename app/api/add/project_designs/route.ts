@@ -68,6 +68,9 @@ export async function POST(req: Request) {
   try {
     const formData = await req.formData();
     const projectId = (formData.get("projectId") as string | null) || "";
+    const roomId = (formData.get("roomId") as string | null) || "";
+    const parentDesignId =
+      (formData.get("parentDesignId") as string | null) || "";
     const revisionNotes =
       (formData.get("revisionNotes") as string | null) || "";
     const files = formData.getAll("files") as File[];
@@ -91,15 +94,20 @@ export async function POST(req: Request) {
 
     const supabase = createSupabaseAdmin();
 
-    const { data: latestDesign } = await supabase
-      .from("project_designs")
-      .select("version_number")
-      .eq("project_id", projectId)
-      .order("version_number", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    let nextVersion = 1;
+    if (parentDesignId) {
+      const { data: latestDesign } = await supabase
+        .from("project_designs")
+        .select("version_number")
+        .eq("project_id", projectId)
+        .or(`id.eq.${parentDesignId},parent_design_id.eq.${parentDesignId}`)
+        .order("version_number", { ascending: false })
+        .limit(1)
+        .maybeSingle();
 
-    let nextVersion = Number(latestDesign?.version_number ?? 0) + 1;
+      nextVersion = Number(latestDesign?.version_number ?? 0) + 1;
+    }
+
     const inserted: any[] = [];
 
     for (const file of validFiles) {
@@ -110,6 +118,8 @@ export async function POST(req: Request) {
         .from("project_designs")
         .insert({
           project_id: projectId,
+          room_id: roomId || null,
+          parent_design_id: parentDesignId || null,
           version_number: nextVersion,
           file_url: fileUrl,
           revision_notes: revisionNotes.trim() || null,
@@ -119,7 +129,9 @@ export async function POST(req: Request) {
 
       if (!insertError && designRow) {
         inserted.push(designRow);
-        nextVersion += 1;
+        if (parentDesignId) {
+          nextVersion += 1;
+        }
       }
     }
 

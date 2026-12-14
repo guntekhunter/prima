@@ -50,7 +50,7 @@ export async function GET(
         .order("created_at", { ascending: true }),
       supabase
         .from("project_designs")
-        .select("id, version_number, file_url, revision_notes, created_at")
+        .select("id, room_id, parent_design_id, version_number, file_url, revision_notes, created_at")
         .eq("project_id", id)
         .order("version_number", { ascending: false }),
       supabase

@@ -123,10 +123,12 @@ export default function ProjectDetail({ projectId }: { projectId?: string }) {
           }));
         setReferences(mappedRefs);
 
-        const mappedDesigns: ProjectDesign[] = (
+        const mappedDesigns = (
           Array.isArray(data.designs) ? data.designs : []
         ).map((d: any) => ({
           id: d.id,
+          roomId: d.room_id ?? null,
+          parentDesignId: d.parent_design_id ?? null,
           version: `V${d.version_number ?? 1}`,
           title: `Desain Versi ${d.version_number ?? 1}`,
           image: d.file_url ?? "",
@@ -234,6 +236,7 @@ export default function ProjectDetail({ projectId }: { projectId?: string }) {
         {/* Desain yang dibuat oleh desainer */}
         <ProjectDesignGallery
           designs={designs}
+          rooms={rooms}
           projectId={id}
           onUploaded={async () => {
             if (!id) return;
@@ -242,6 +245,8 @@ export default function ProjectDetail({ projectId }: { projectId?: string }) {
               setDesigns(
                 refreshed.designs.map((d: any) => ({
                   id: d.id,
+                  roomId: d.room_id ?? null,
+                  parentDesignId: d.parent_design_id ?? null,
                   version: `V${d.version_number ?? 1}`,
                   title: `Desain Versi ${d.version_number ?? 1}`,
                   image: d.file_url ?? "",

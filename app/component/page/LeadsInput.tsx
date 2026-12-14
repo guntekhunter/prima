@@ -558,7 +558,7 @@ export default function Dashboard() {
 
                     <td className="p-0">
                       <select
-                        value={lead.branch_id}
+                        value={lead.branch_id ?? ""}
                         className="w-full h-full px-2 py-1 bg-transparent outline-none"
                         onChange={async (e) => {
                           const newBranchId = e.target.value;
@@ -631,7 +631,7 @@ export default function Dashboard() {
 
                     <td className="p-0">
                       <select
-                        value={lead.platform_id}
+                        value={lead.platform_id ?? ""}
                         className="w-full h-full px-2 py-1 bg-transparent outline-none"
                         onChange={(e) =>
                           handleUpdate(lead.id, "platform_id", e.target.value)
