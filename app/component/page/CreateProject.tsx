@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   getBranch,
@@ -48,18 +48,32 @@ import FileUploadField from "../reusable/FileUploadField";
 import ProjectBrief from "../reusable/ProjectBrief";
 
 const createInitialRoom = (): RoomDraft => ({
-  id: crypto.randomUUID(),
+  id: "initial-room",
   name: "",
   notes: "",
   walls: [
-    { id: crypto.randomUUID(), name: "Dinding depan", files: [] },
-    { id: crypto.randomUUID(), name: "Dinding kiri", files: [] },
-    { id: crypto.randomUUID(), name: "Dinding kanan", files: [] },
-    { id: crypto.randomUUID(), name: "Dinding belakang", files: [] },
+    { id: "initial-wall-front", name: "Dinding depan", files: [] },
+    { id: "initial-wall-left", name: "Dinding kiri", files: [] },
+    { id: "initial-wall-right", name: "Dinding kanan", files: [] },
+    { id: "initial-wall-back", name: "Dinding belakang", files: [] },
   ],
 });
 
-export default function CreateProject() {
+export default function CreateProjectPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-7xl p-6 text-sm text-zinc-500">
+          Memuat form project...
+        </div>
+      }
+    >
+      <CreateProjectForm />
+    </Suspense>
+  );
+}
+
+function CreateProjectForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const editId = searchParams.get("id");
@@ -160,9 +174,13 @@ export default function CreateProject() {
                   { id: crypto.randomUUID(), name: "Dinding depan", files: [] },
                   { id: crypto.randomUUID(), name: "Dinding kiri", files: [] },
                   { id: crypto.randomUUID(), name: "Dinding kanan", files: [] },
-                  { id: crypto.randomUUID(), name: "Dinding belakang", files: [] },
+                  {
+                    id: crypto.randomUUID(),
+                    name: "Dinding belakang",
+                    files: [],
+                  },
                 ],
-              }))
+              })),
             );
           }
 
@@ -172,7 +190,7 @@ export default function CreateProject() {
                 materialId: m.material_id,
                 quantity: Number(m.quantity ?? 1),
                 notes: "",
-              }))
+              })),
             );
           }
         }
