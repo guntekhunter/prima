@@ -8,7 +8,7 @@ type CreateLeadPayload = {
   user_id: string;
   created_at?: string;
 };
-type Lead = {
+export type Lead = {
   id: number;
   name: string;
   phone_number: string;

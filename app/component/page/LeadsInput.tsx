@@ -22,6 +22,8 @@ import {
   Layers,
 } from "lucide-react";
 
+import { Lead } from "@/app/types/types";
+
 type Branch = {
   id: string;
   name: string;
