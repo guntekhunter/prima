@@ -19,7 +19,9 @@ import ProjectRoomGallery from "../reusable/ProjectRoomGallery";
 import ProjectReferenceGallery from "../reusable/ProjectReferenceGallery";
 import ProjectDesignGallery from "../reusable/ProjectDesignGallery";
 import ProjectHistoryTimeline from "../reusable/ProjectHistoryTimeline";
-import RoomSurveySection, { type RoomDraft } from "../reusable/RoomSurveySection";
+import RoomSurveySection, {
+  type RoomDraft,
+} from "../reusable/RoomSurveySection";
 import MaterialSelector, {
   type MaterialOption,
   type SelectedMaterial,
@@ -73,7 +75,9 @@ export default function ProjectDetail({ projectId }: { projectId?: string }) {
   const [designs, setDesigns] = useState<ProjectDesign[]>([]);
   const [history, setHistory] = useState<ProjectHistoryItem[]>([]);
   const [materialOptions, setMaterialOptions] = useState<MaterialOption[]>([]);
-  const [selectedMaterials, setSelectedMaterials] = useState<SelectedMaterial[]>([]);
+  const [selectedMaterials, setSelectedMaterials] = useState<
+    SelectedMaterial[]
+  >([]);
   const [surveyRooms, setSurveyRooms] = useState<RoomDraft[]>([]);
   const [referenceFiles, setReferenceFiles] = useState<File[]>([]);
   const [savingSurvey, setSavingSurvey] = useState(false);
@@ -100,7 +104,7 @@ export default function ProjectDetail({ projectId }: { projectId?: string }) {
           id: m.id,
           name: m.material_code ?? "",
           category: m.materials_categories?.name ?? "Material",
-        }))
+        })),
       );
 
       if (data?.project) {
@@ -190,7 +194,7 @@ export default function ProjectDetail({ projectId }: { projectId?: string }) {
               materialId: m.material_id,
               quantity: Number(m.quantity ?? 1),
               notes: "",
-            }))
+            })),
           );
         }
       }
@@ -206,7 +210,7 @@ export default function ProjectDetail({ projectId }: { projectId?: string }) {
   }, [id]);
 
   return (
-    <main className="min-h-screen bg-[#f6f8fc] p-4">
+    <main className="min-h-screen">
       <div className="mx-auto max-w-7xl space-y-6">
         {/* Header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -272,7 +276,8 @@ export default function ProjectDetail({ projectId }: { projectId?: string }) {
                 Tambah Survey Ruangan & Material
               </h3>
               <p className="mt-1 text-xs text-slate-500">
-                Surveyor dapat menambahkan ruangan, foto dinding, dan memilih material project di sini.
+                Surveyor dapat menambahkan ruangan, foto dinding, dan memilih
+                material project di sini.
               </p>
             </div>
 
@@ -306,9 +311,12 @@ export default function ProjectDetail({ projectId }: { projectId?: string }) {
                           id: r.id,
                           name: r.name,
                           notes: r.notes,
-                          walls: r.walls.map((w) => ({ id: w.id, name: w.name })),
-                        }))
-                      )
+                          walls: r.walls.map((w) => ({
+                            id: w.id,
+                            name: w.name,
+                          })),
+                        })),
+                      ),
                     );
                     for (const r of surveyRooms) {
                       for (const w of r.walls) {
@@ -319,7 +327,7 @@ export default function ProjectDetail({ projectId }: { projectId?: string }) {
                     }
                     formData.append(
                       "materials",
-                      JSON.stringify(selectedMaterials)
+                      JSON.stringify(selectedMaterials),
                     );
                     const surveyRes = await uploadProjectSurvey(formData);
                     setSurveyRooms([]);
@@ -344,14 +352,14 @@ export default function ProjectDetail({ projectId }: { projectId?: string }) {
                               dimensions: "-",
                               image: f.file_url ?? "",
                             })),
-                        }))
+                        })),
                       );
                     }
                     alert("Survey & material berhasil disimpan!");
                   } catch (err: any) {
                     alert(
                       err?.response?.data?.error ||
-                        "Gagal menyimpan survey & material."
+                        "Gagal menyimpan survey & material.",
                     );
                   } finally {
                     setSavingSurvey(false);
@@ -403,13 +411,14 @@ export default function ProjectDetail({ projectId }: { projectId?: string }) {
                             title: f.notes ?? "Referensi",
                             image: f.file_url ?? "",
                             notes: f.notes ?? "",
-                          }))
+                          })),
                       );
                     }
                     alert("Referensi berhasil diunggah!");
                   } catch (err: any) {
                     alert(
-                      err?.response?.data?.error || "Gagal mengunggah referensi."
+                      err?.response?.data?.error ||
+                        "Gagal mengunggah referensi.",
                     );
                   } finally {
                     setSavingRefs(false);

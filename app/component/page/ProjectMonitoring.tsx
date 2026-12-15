@@ -20,7 +20,10 @@ const validStatuses: ProjectStatus[] = [
 ];
 
 function normalizeStatus(statusName?: string | null): ProjectStatus {
-  const normalized = (statusName ?? "").trim().toLowerCase().replace(/\s+/g, "_");
+  const normalized = (statusName ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "_");
   if (validStatuses.includes(normalized as ProjectStatus)) {
     return normalized as ProjectStatus;
   }
