@@ -1,3 +1,4 @@
+import { CreateExpensePayload, CreateLeadPayload } from "@/app/types/types";
 import axios from "axios";
 
 export const createLead = async (payload: CreateLeadPayload) => {
@@ -9,7 +10,6 @@ export const createExpense = async (payload: CreateExpensePayload) => {
   const res = await axios.post("/api/add/expanses", payload);
   return res.data;
 };
-
 
 export const createProject = async (formData: FormData) => {
   const res = await axios.post("/api/add/projects", formData, {

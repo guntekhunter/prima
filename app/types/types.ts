@@ -1,4 +1,4 @@
-type CreateLeadPayload = {
+export type CreateLeadPayload = {
   name: string;
   phone_number: string;
   branch_id: string;
@@ -25,7 +25,7 @@ export type Lead = {
   platform?: { name: string } | null;
 };
 
-type CreateExpensePayload = {
+export type CreateExpensePayload = {
   category_id: string;
   description: string;
   amount: number;
