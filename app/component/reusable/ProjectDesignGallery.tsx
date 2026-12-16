@@ -6,6 +6,7 @@ import { CheckCircle2, Clock3, FileImage, History } from "lucide-react";
 import type { ProjectDesign, ProjectRoom } from "@/app/types/types";
 import FileUploadField from "./FileUploadField";
 import { uploadProjectDesign } from "@/app/fetch/add/fetch";
+import ModalImage from "./modal/ModalImage";
 
 type DesignWithRoom = ProjectDesign & {
   roomId?: string | null;
@@ -51,6 +52,10 @@ export default function ProjectDesignGallery({
   const [nextVersionFiles, setNextVersionFiles] = useState<File[]>([]);
   const [nextVersionNotes, setNextVersionNotes] = useState("");
   const [uploadingNext, setUploadingNext] = useState(false);
+  const [previewImage, setPreviewImage] = useState<{
+    src: string;
+    alt: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!selectedRoomId && rooms.length > 0) {
@@ -84,7 +89,7 @@ export default function ProjectDesignGallery({
 
   const handleUploadNextVersion = async (
     parentId: string,
-    roomId?: string | null
+    roomId?: string | null,
   ) => {
     if (!projectId || nextVersionFiles.length === 0) return;
     setUploadingNext(true);
@@ -236,11 +241,24 @@ export default function ProjectDesignGallery({
                                   key={ver.id}
                                   className="relative aspect-[4/3] w-44 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100"
                                 >
-                                  <img
-                                    src={ver.image}
-                                    alt={ver.title}
-                                    className="h-full w-full object-cover"
-                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setPreviewImage({
+                                        src: ver.image,
+                                        alt: ver.title,
+                                      })
+                                    }
+                                    aria-label={`Lihat gambar ${ver.title}`}
+                                    className="h-full w-full cursor-zoom-in"
+                                  >
+                                    <img
+                                      src={ver.image}
+                                      alt={ver.title}
+                                      className="h-full w-full object-cover transition duration-200 hover:scale-105"
+                                    />
+                                  </button>
+
                                   <span className="absolute left-2 top-2 rounded-md bg-white/95 px-2 py-0.5 text-xs font-bold text-slate-700 shadow-sm">
                                     {ver.version}
                                   </span>
@@ -257,7 +275,7 @@ export default function ProjectDesignGallery({
 
                                   <span
                                     className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${getDesignStatusClass(
-                                      latest.status
+                                      latest.status,
                                     )}`}
                                   >
                                     {latest.status === "Disetujui" ? (
@@ -335,7 +353,7 @@ export default function ProjectDesignGallery({
                                           onClick={() =>
                                             handleUploadNextVersion(
                                               rootId,
-                                              latest.roomId
+                                              latest.roomId,
                                             )
                                           }
                                           className="inline-flex items-center justify-center rounded-xl bg-violet-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
@@ -353,7 +371,7 @@ export default function ProjectDesignGallery({
                           </div>
                         </article>
                       );
-                    }
+                    },
                   );
                 })()}
               </div>
@@ -361,6 +379,11 @@ export default function ProjectDesignGallery({
           </div>
         ))}
       </div>
+      <ModalImage
+        src={previewImage?.src ?? null}
+        alt={previewImage?.alt}
+        onClose={() => setPreviewImage(null)}
+      />
     </section>
   );
 }
